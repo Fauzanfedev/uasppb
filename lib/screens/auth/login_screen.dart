@@ -142,22 +142,40 @@ class _LoginScreenState extends State<LoginScreen> {
                                 var data = jsonDecode(response.body);
 
                                 if (data['status'] == true) {
-                                  // --- SIMPAN SESI ---
-                                  final prefs = await SharedPreferences.getInstance();
-                                  await prefs.setBool('isLoggedIn', true);
-                                  // Jika API mengembalikan nama, bisa disimpan juga:
-                                  // await prefs.setString('userName', data['data']['name']); 
+                                    final prefs = await SharedPreferences.getInstance();
 
-                                  if (!mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Login Berhasil!'), backgroundColor: AppColors.darkGreen),
-                                  );
+                                    // 1. Simpan Status Login
+                                    await prefs.setBool('isLoggedIn', true);
 
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(builder: (context) => const MainLayout()),
-                                  );
-                                } else {
+                                    // 2. Simpan Email
+                                    await prefs.setString('userEmail', email);
+
+                                    // 3. Simpan Nama
+                                    String namaUser = "User Lokatick";
+                                    if (data['data'] != null && data['data']['name'] != null) {
+                                        namaUser = data['data']['name'];
+                                    }
+                                    await prefs.setString('userName', namaUser);
+
+                                    // --- 4. TAMBAHAN PENTING: SIMPAN ID USER (Buat Edit Profile) ---
+                                    // Cek apakah server mengirim data 'id'
+                                    if (data['data'] != null && data['data']['id'] != null) {
+                                        // Kita ubah jadi int biar aman, lalu simpan
+                                        int uid = int.tryParse(data['data']['id'].toString()) ?? 0;
+                                        await prefs.setInt('userId', uid);
+                                    }
+                                    // ---------------------------------------------------------------
+
+                                    if (!mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Login Berhasil!'), backgroundColor: AppColors.darkGreen),
+                                    );
+
+                                    Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(builder: (context) => const MainLayout()),
+                                    );
+                                }else {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(content: Text(data['message'] ?? 'Login Gagal'), backgroundColor: Colors.red),
                                   );
