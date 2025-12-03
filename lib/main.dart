@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lokatick_app/screens/splash_screen.dart';
 import 'main_layout.dart';
+import 'screens/auth/login_screen.dart';
 import 'constants/app_colors.dart'; // Jangan lupa import ini
 
 void main() {
@@ -34,7 +36,7 @@ class MyApp extends StatelessWidget {
         // Mengatur Warna Background Scaffold (Layar)
         scaffoldBackgroundColor: Colors.grey[50],
       ),
-      home: const MainLayout(),
+      home: const SplashScreen(),
     );
   }
 }
